@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const out = `// AUTO-GENERATED from package.json by scripts/gen-version.mjs — do not edit by hand.
-// Regenerated on \`npm version\` and before every build; bump package.json only.
+const out = `// AUTO-GENERATED from package.json by scripts/gen-version.mjs: bump package.json, never this file.
+/** The SDK's version, sent in the User-Agent. */
 export const VERSION = '${version}';
 `;
 writeFileSync(join(root, 'src', 'version.ts'), out);
