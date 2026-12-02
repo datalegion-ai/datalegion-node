@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { duplicateTestBodies, silentTests, swallowingTests } from './_conventions';
 
-// The fleet's test conventions (`_conventions.ts`, a byte-identical vendored copy): every test can fail,
-// none swallows an error, none repeats another's body.
+// The fleet's test conventions (`_conventions.ts`, a byte-identical vendored copy): every test can fail, none
+// swallows an error, none repeats another's body.
 const ROOT = process.cwd();
 
 describe('test conventions', () => {
