@@ -138,10 +138,6 @@ export interface Certification {
   expiration_date: string | null;
 }
 
-// ---------------------------------------------------------------------------
-// Person Response
-// ---------------------------------------------------------------------------
-
 /** Complete Person Enrichment response. */
 export interface PersonResponse {
   legion_id: string;
@@ -160,20 +156,17 @@ export interface PersonResponse {
   birth_day: number | null;
   age: number | null;
 
-  // Contact Info
   work_email: string | null;
   mobile_phone: string | null;
   linkedin_url: string | null;
   linkedin_id: string | null;
 
-  // Location
   city: string | null;
   state: string | null;
   state_code: string | null;
   country: string | null;
   country_code: string | null;
 
-  // Professional
   job_title: string | null;
   company_legion_id: string | null;
   company_name: string | null;
@@ -191,19 +184,15 @@ export interface PersonResponse {
   avg_tenure_months: number | null;
   highest_degree_level: string | null;
 
-  // LinkedIn
   linkedin_followers: number | null;
   linkedin_connections: number | null;
 
-  // NPI
   npi?: string | null;
   npi_last_updated?: string | null;
 
-  // Narrative
   headline: CleanedRaw | null;
   summary: CleanedRaw | null;
 
-  // Metadata
   num_sources: number | null;
   current_jobs_last_updated: string | null;
   current_jobs_last_confirmed: string | null;
@@ -223,10 +212,6 @@ export interface PersonResponse {
   skills: Skill[];
   languages: Language[];
 }
-
-// ---------------------------------------------------------------------------
-// Company Response
-// ---------------------------------------------------------------------------
 
 /** Ticker entry. */
 export interface Ticker {
@@ -344,15 +329,10 @@ export interface CompanyResponse {
   locations: CompanyLocation[];
   legion_employee_count_by_month: EmployeeCountByMonth[];
 
-  // Metadata
   num_sources: number | null;
   last_seen: string | null;
   build_version: string | null;
 }
-
-// ---------------------------------------------------------------------------
-// Match & Search Response Wrappers
-// ---------------------------------------------------------------------------
 
 /** Metadata about how a match was found. */
 export interface MatchMetadata {
@@ -428,10 +408,6 @@ export interface BulkCompanyItemResult {
 export interface BulkCompanyEnrichResponse {
   results: BulkCompanyItemResult[];
 }
-
-// ---------------------------------------------------------------------------
-// Utility Response Types
-// ---------------------------------------------------------------------------
 
 /** Result for a single cleaned field. */
 export interface FieldCleanResult {
@@ -526,10 +502,6 @@ export interface DataIssueReportResponse {
   created_at: string;
 }
 
-// ---------------------------------------------------------------------------
-// Error Response
-// ---------------------------------------------------------------------------
-
 /** Error body returned by the API. */
 export interface ErrorResponse {
   error: string;
@@ -537,20 +509,12 @@ export interface ErrorResponse {
   details?: Record<string, unknown> | unknown[] | null;
 }
 
-// ---------------------------------------------------------------------------
-// Health Response
-// ---------------------------------------------------------------------------
-
 /** Response from the `/health` endpoint. */
 export interface HealthResponse {
   status: string;
   /** Optional: the API health endpoint does not currently return this field. */
   database?: string | null;
 }
-
-// ---------------------------------------------------------------------------
-// Request Parameter Types
-// ---------------------------------------------------------------------------
 
 /** Shared response-option fields used across the Enrichment endpoints. */
 interface EnrichResponseOptions {
@@ -601,14 +565,12 @@ export interface PersonEnrichParams extends EnrichResponseOptions {
   first_name?: string;
   last_name?: string;
 
-  // Location
   address?: string;
   city?: string;
   state?: string;
   country?: string;
   postal_code?: string;
 
-  // Professional
   job_title?: string;
   company?: string;
   school?: string;
@@ -809,10 +771,6 @@ export interface ReportParams {
   /** Free-text detail; include at least one of correct_value or comment. */
   comment?: string;
 }
-
-// ---------------------------------------------------------------------------
-// Client Options
-// ---------------------------------------------------------------------------
 
 /** Options for constructing a `DataLegion` client. */
 export interface ClientOptions {

@@ -2,15 +2,13 @@ import { AuthenticationError, BadRequestError, DataLegionError, type FixedStatus
 import { VERSION } from './version.js';
 import type { BulkCompanyEnrichResponse, BulkPersonEnrichResponse, CleanParams, ClientOptions, CompanyBulkEnrichParams, CompanyEnrichParams, CompanyMatchesResponse, CompanyResponse, CountParams, CountResponse, CreditsResponse, DataIssueReportResponse, DiscoverParams, DynamicBulkEnrichParams, DynamicBulkPersonEnrichResponse, EmailHashResponse, ErrorResponse, FieldCleanResponse, HashEmailParams, HealthResponse, PersonBulkEnrichParams, PersonEnrichParams, PersonMatchesResponse, PersonResponse, ReportParams, SearchParams, ValidateParams, ValidationResponse } from './types.js';
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
 const DEFAULT_BASE_URL = 'https://api.datalegion.ai';
 const DEFAULT_TIMEOUT = 60_000;
 
-// Endpoints the API mirrors under /sandbox/: sample records (Jane Sandbox, Sandbox Corp), no
-// credits. Everything else (utilities, reports, health, dynamic bulk) has no sandbox.
+/**
+ * The endpoints the API mirrors under `/sandbox/` (sample records, no credits). A client created with
+ * `sandbox: true` sends these there; everything else (utilities, reports, health, dynamic bulk) has no sandbox.
+ */
 export const SANDBOX_PATHS: ReadonlySet<string> = new Set(
   ['person', 'company'].flatMap((entity) => ['enrich', 'enrich/bulk', 'search', 'search/count', 'discover'].map((op) => `/${entity}/${op}`)),
 );
@@ -27,10 +25,6 @@ const STATUS_ERRORS: Partial<Record<number, FixedStatusError>> = {
   422: ValidationError,
   429: RateLimitError,
 };
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 /**
  * Strip `undefined` values from an object so they are not serialised as JSON
@@ -60,10 +54,6 @@ const numHeader = (headers: Headers, name: string): number | null => {
   const n = Number(value);
   return Number.isNaN(n) ? null : n;
 };
-
-// ---------------------------------------------------------------------------
-// Resource namespaces
-// ---------------------------------------------------------------------------
 
 /** Person-related API methods. */
 export class PersonResource {
@@ -230,11 +220,15 @@ export class UtilityResource {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Main Client
-// ---------------------------------------------------------------------------
-
-/** TypeScript client for the Data Legion API. */
+/**
+ * TypeScript client for the Data Legion API.
+ *
+ * Every API method rejects with a {@link DataLegionError} subclass for an error response: `BadRequestError`
+ * (400), `AuthenticationError` (401), `InsufficientCreditsError` (402), `PermissionDeniedError` (403),
+ * `NotFoundError` (404, no match), `RequestTimeoutError` (408), `ValidationError` (422), `RateLimitError` (429),
+ * `ServerError` (5xx) and `DataLegionError` itself for any other status. A request that times out or cannot
+ * connect rejects with a `DataLegionError` whose status is 0 and error `timeout` or `connection_error`.
+ */
 export class DataLegion {
   /** Person Enrichment, Search and Discover. */
   readonly person: PersonResource;
@@ -316,6 +310,8 @@ export class DataLegion {
    *
    * If `apiKey` is omitted the client reads `DATALEGION_API_KEY` from the
    * environment (Node.js only).
+   *
+   * @throws DataLegionError (`missing_api_key`) when no key is given or set.
    */
   constructor(options: ClientOptions = {}) {
     const apiKey = options.apiKey ?? process.env.DATALEGION_API_KEY;
@@ -348,10 +344,6 @@ export class DataLegion {
   async health(): Promise<HealthResponse> {
     return this._request<HealthResponse>('GET', '/health');
   }
-
-  // -------------------------------------------------------------------------
-  // Internal request helper
-  // -------------------------------------------------------------------------
 
   /**
    * Capture the observability headers from a response onto the client.
@@ -411,7 +403,6 @@ export class DataLegion {
     let rawBody: string;
     try {
       response = await fetch(url, init);
-      // Capture headers, then read the body — both under the same timeout.
       this._captureHeaders(response.headers);
       rawBody = await response.text();
     } catch (err: unknown) {
@@ -440,12 +431,10 @@ export class DataLegion {
       data = { error: 'unknown', message: rawBody };
     }
 
-    // Success
     if (response.ok) {
       return data as T;
     }
 
-    // Error handling
     const errorBody = data as ErrorResponse;
     const errorCode = errorBody?.error ?? 'api_error';
     const errorMessage = errorBody?.message ?? `API request failed with status ${response.status}`;

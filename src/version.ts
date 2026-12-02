@@ -1,3 +1,3 @@
-// AUTO-GENERATED from package.json by scripts/gen-version.mjs — do not edit by hand.
-// Regenerated on `npm version` and before every build; bump package.json only.
+// AUTO-GENERATED from package.json by scripts/gen-version.mjs: bump package.json, never this file.
+/** The SDK's version, sent in the User-Agent. */
 export const VERSION = '0.16.2';
