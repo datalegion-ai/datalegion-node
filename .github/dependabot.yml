@@ -1,10 +1,10 @@
 version: 2
 updates:
-  # "bun", not "npm": this repo's only lockfile is bun.lock, which the npm ecosystem
-  # cannot parse, so lockfile-level and transitive security updates would silently stop.
+  # "bun", not "npm": this repo's only lockfile is bun.lock, which the npm ecosystem cannot parse, so lockfile-level and
+  # transitive security updates would silently stop.
   - package-ecosystem: "bun"
-    # No version PRs: dependabot-core's bun (1.4.2) drops the "libc" markers from bun.lock, so Linux
-    # installs fetch both glibc and musl binaries. Lift when dependabot-core's bun/Dockerfile
+    # No version PRs: dependabot-core's bun (1.4.2) drops the "libc" markers from bun.lock, so Linux installs fetch both
+    # glibc and musl binaries. Lift when dependabot-core's bun/Dockerfile
     # BUN_VERSION reaches this repo's pin. The ignores below document the holds the sweep honours.
     open-pull-requests-limit: 0
     directory: "/"
