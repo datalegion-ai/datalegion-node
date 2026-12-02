@@ -18,9 +18,9 @@ describe('test conventions', () => {
     expect(duplicateTestBodies(ROOT)).toEqual([]);
   });
 
-  test('the vendored copy names its source', async () => {
+  test('the vendored copy carries the shared header', async () => {
     const { readFileSync } = await import('node:fs');
     const header = readFileSync(new URL('./_conventions.ts', import.meta.url), 'utf8').split('\n')[0];
-    expect(header).toBe("// Vendored from the website repository's __tests__/_conventions.ts. Do not edit: re-copy it; the upgrade sweep diffs it.");
+    expect(header).toBe('// Vendored from the shared test conventions. Do not edit: re-copy it; the upgrade sweep diffs it.');
   });
 });
