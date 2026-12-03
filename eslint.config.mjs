@@ -72,6 +72,8 @@ const eslintConfig = defineConfig([
       'linebreak-style': ['error', 'unix'],
       'lines-around-comment': 'off',
       'max-depth': ['warn', 4],
+      // Comments wrap at 120 (fleet rule); code width is left to review
+      'max-len': ['error', { code: 10000, comments: 120, ignoreUrls: true }],
       'max-nested-callbacks': ['warn', 3],
       'max-params': 'off',
       'new-cap': [
