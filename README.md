@@ -293,7 +293,7 @@ console.log(client.totalCountStatus);     // search/discover: "exact" | "estimat
 console.log(client.searchWarning);        // search/discover: why a filter was flagged, or null
 ```
 
-On `search`/`discover`, `totalCountStatus` tells you how the response `total` was derived: `"exact"` (true count), `"estimate"` (on broad queries where the exact count runs out of time: the matches counted by then, a lower bound, so read it as "at least"), or `"page"` (count unavailable; `total` is the offset plus the rows returned).
+On `search`/`discover`, `totalCountStatus` tells you how the response `total` was derived: `"exact"` (true count), `"estimate"` (on broad queries where the exact count runs out of time or fails: a lower bound, so read it as "at least"), or `"page"` (nothing counted reaches this page, as on a deep page of a broad query; `total` is the offset plus the rows returned).
 
 `searchWarning` is set when a search flags one of its filters: for example an industry name that no stored value matches (the page comes back empty without being charged). It says what to change.
 

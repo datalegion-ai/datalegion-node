@@ -274,8 +274,8 @@ export class DataLegion {
 
   /**
    * `Total-Count-Status` header (search/discover only): how the response
-   * `total` was derived — `"exact"`, `"estimate"` (the count ran out of time:
-   * a lower bound), or `"page"` (count unavailable).
+   * `total` was derived — `"exact"`, `"estimate"` (the count ran out of time or
+   * failed: a lower bound), or `"page"` (nothing counted reaches this page).
    */
   totalCountStatus: string | null = null;
 
