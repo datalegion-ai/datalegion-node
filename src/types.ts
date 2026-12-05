@@ -138,6 +138,16 @@ export interface Certification {
   expiration_date: string | null;
 }
 
+/** One NPI taxonomy of a provider's NPI: the primary first, then by code. */
+export interface NpiTaxonomy {
+  code: string | null;
+  grouping: string | null;
+  classification: string | null;
+  specialization: string | null;
+  primary: boolean | null;
+  license_state_codes: string[];
+}
+
 /** Complete Person Enrichment response. */
 export interface PersonResponse {
   legion_id: string;
@@ -189,6 +199,10 @@ export interface PersonResponse {
 
   npi?: string | null;
   npi_last_updated?: string | null;
+  npi_primary_taxonomy_code?: string | null;
+  npi_enumeration_date?: string | null;
+  npi_taxonomies?: NpiTaxonomy[];
+  npi_credentials?: string[];
 
   headline: CleanedRaw | null;
   summary: CleanedRaw | null;
