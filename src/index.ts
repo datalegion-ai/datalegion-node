@@ -4,15 +4,12 @@ export { CompanyResource, CreditsResource, DataLegion, PersonResource, UtilityRe
 export { AuthenticationError, BadRequestError, DataLegionError, InsufficientCreditsError, NotFoundError, PermissionDeniedError, RateLimitError, RequestTimeoutError, ServerError, ValidationError } from './error.js';
 export type {
   BulkCompanyEnrichResponse,
-
   BulkCompanyItemResult,
   BulkPersonEnrichResponse,
-
   BulkPersonItemResult,
   Certification,
   CleanedName,
   CleanedRaw,
-
   CleanParams,
   ClientOptions,
   CompanyBulkEnrichParams,
@@ -30,16 +27,13 @@ export type {
   DataIssueReportResponse,
   DiscoverParams,
   DynamicBulkEnrichItem,
-
   DynamicBulkEnrichParams,
   DynamicBulkPersonEnrichResponse,
   DynamicBulkPersonResult,
   Education,
   EducationOrganization,
-
   Email,
   EmailDomainCheck,
-
   EmailHashResponse,
   EmployeeCountByMonth,
   ErrorResponse,
@@ -52,6 +46,7 @@ export type {
   Language,
   Location,
   MatchMetadata,
+  NpiTaxonomy,
   PersonBulkEnrichParams,
   PersonEnrichParams,
   PersonMatch,
@@ -69,7 +64,6 @@ export type {
   TimeBucketFloat,
   TimeBucketInt,
   ValidateParams,
-
   ValidationErrorDetail,
   ValidationResponse,
   ValidationSuggestion,

@@ -516,15 +516,35 @@ describe('Request core (mocked fetch)', () => {
 // ---------------------------------------------------------------------------
 
 describe('Person NPI (mocked)', () => {
-  test('enrich posts npi and returns both NPI fields', async () => {
+  test('enrich posts npi and returns the NPI fields', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    const person = { legion_id: 'p1', npi: '1679576722', npi_last_updated: '2026-07-13' };
+    const taxonomy = {
+      classification: 'family medicine',
+      code: '207QA0505X',
+      grouping: 'allopathic & osteopathic physicians',
+      license_state_codes: ['US-CA'],
+      primary: true,
+      specialization: 'adult medicine',
+    };
+    const person = {
+      legion_id: 'p1',
+      npi: '9000000015',
+      npi_credentials: ['MD'],
+      npi_enumeration_date: '2006-05-23',
+      npi_last_updated: '2026-07-13',
+      npi_primary_taxonomy_code: '207QA0505X',
+      npi_taxonomies: [taxonomy],
+    };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const spy = vi.spyOn(client as any, '_request').mockResolvedValue({ matches: [{ person }], total: 1 });
-    const result = await client.person.enrich({ npi: '1679576722' });
-    expect(spy).toHaveBeenCalledWith('POST', '/person/enrich', { npi: '1679576722' });
-    expect(result.npi).toBe('1679576722');
+    const result = await client.person.enrich({ npi: '9000000015' });
+    expect(spy).toHaveBeenCalledWith('POST', '/person/enrich', { npi: '9000000015' });
+    expect(result.npi).toBe('9000000015');
     expect(result.npi_last_updated).toBe('2026-07-13');
+    expect(result.npi_primary_taxonomy_code).toBe('207QA0505X');
+    expect(result.npi_enumeration_date).toBe('2006-05-23');
+    expect(result.npi_taxonomies).toEqual([taxonomy]);
+    expect(result.npi_credentials).toEqual(['MD']);
   });
 
   test('a response without NPI leaves the fields undefined', async () => {
@@ -533,6 +553,10 @@ describe('Person NPI (mocked)', () => {
     vi.spyOn(client as any, '_request').mockResolvedValue({ matches: [{ person: { legion_id: 'p1' } }], total: 1 });
     const result = await client.person.enrich({ email: 'jane@acme.com' });
     expect(result.npi).toBeUndefined();
+    expect(result.npi_primary_taxonomy_code).toBeUndefined();
+    expect(result.npi_enumeration_date).toBeUndefined();
+    expect(result.npi_taxonomies).toBeUndefined();
+    expect(result.npi_credentials).toBeUndefined();
   });
 });
 

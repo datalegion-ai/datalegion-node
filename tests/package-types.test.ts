@@ -75,6 +75,34 @@ client.company.bulkEnrich({ items: [{ domain: 'example.com' }], limit: 3 });
     expect(typecheck(project('one-match', 'module', source))).toBe('');
   });
 
+  test('the NPI taxonomy type is exported and the person carries the four NPI fields', () => {
+    const source = `import { type NpiTaxonomy, type PersonResponse } from 'datalegion';
+export const taxonomy: NpiTaxonomy = {
+  code: '207QA0505X',
+  grouping: 'allopathic & osteopathic physicians',
+  classification: 'family medicine',
+  specialization: 'adult medicine',
+  primary: true,
+  license_state_codes: ['US-CA'],
+};
+export const person: PersonResponse = {
+  legion_id: 'p1',
+  npi: '9000000015',
+  npi_primary_taxonomy_code: '207QA0505X',
+  npi_enumeration_date: '2006-05-23',
+  npi_taxonomies: [taxonomy],
+  npi_credentials: ['MD'],
+} as PersonResponse;
+export const states: string[] | undefined = person.npi_taxonomies?.[0]?.license_state_codes;
+// the lists are never null: an optional list, never \`| null\`
+export const credentials: string[] | undefined = person.npi_credentials;
+export const taxonomies: NpiTaxonomy[] | undefined = person.npi_taxonomies;
+// @ts-expect-error license states are a list, never null
+export const bad: NpiTaxonomy = { ...taxonomy, license_state_codes: null };
+`;
+    expect(typecheck(project('npi', 'module', source))).toBe('');
+  });
+
   test('a CommonJS project type-checks without @types/node', () => {
     const dir = project('cjs', 'commonjs', `import { DataLegion, DataLegionError, NotFoundError } from 'datalegion';\n${usage}`);
     expect(typecheck(dir)).toBe('');
