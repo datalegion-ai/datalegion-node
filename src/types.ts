@@ -632,7 +632,10 @@ export type CountParams = Omit<SearchInput, 'query'>;
 export interface CountResponse {
   /** Rounded: to the nearest 10 under 100, else to two significant figures. */
   total: number;
-  /** `about` (the rounded count), `at_least` (counting ran out of time: a lower bound) or `under` (fewer than 10). */
+  /**
+   * `about` (the rounded count), `at_least` (counting ran out of time or some shards refused: a lower bound) or
+   * `under` (fewer than 10).
+   */
   total_status: 'about' | 'at_least' | 'under';
 }
 
