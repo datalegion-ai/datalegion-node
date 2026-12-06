@@ -51,7 +51,8 @@ console.log(person.job_title, 'at', person.company_name);
 
 // Enrich a US healthcare provider by NPI (your plan must include NPI)
 const provider = await client.person.enrich({ npi: '1234567893' });
-console.log(provider.npi, provider.npi_last_updated);
+console.log(provider.npi, provider.npi_primary_taxonomy_code, provider.npi_credentials);
+console.log(provider.npi_taxonomies?.[0]?.classification);
 ```
 
 ## Person Search
