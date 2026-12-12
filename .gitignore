@@ -18,3 +18,7 @@ src/*.js.map
 *.tgz
 
 __pycache__/
+
+# Git worktrees
+.worktrees/
+.wt/
