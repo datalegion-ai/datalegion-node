@@ -512,7 +512,7 @@ describe('Request core (mocked fetch)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Person NPI (mocked: the fields are absent until the API serves NPI)
+// Person NPI (mocked)
 // ---------------------------------------------------------------------------
 
 describe('Person NPI (mocked)', () => {
