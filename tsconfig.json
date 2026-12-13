@@ -2,18 +2,26 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "commonjs",
-    "lib": ["ES2022"],
-    "declaration": true,
+    "lib": [
+      "ES2022"
+    ],
+    "moduleResolution": "bundler",
+    "types": [
+      "node"
+    ],
     "strict": true,
-    "outDir": "dist/cjs",
-    "rootDir": "src",
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "moduleResolution": "bundler",
-    "types": ["node"]
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src",
+    "tests",
+    "vitest.config.mts"
+  ]
 }

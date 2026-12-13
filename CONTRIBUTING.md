@@ -15,6 +15,8 @@ Thank you for your interest in contributing to the Data Legion Node.js SDK.
 bun install          # Install dependencies
 bun run lint         # Run linter
 bun run lint:fix     # Run linter with auto-fix
+bun run typecheck    # Check types
+bun run knip         # Find unused code
 bun run build        # Build the project
 bun run test         # Run tests (requires DATALEGION_API_KEY)
 ```
@@ -22,7 +24,7 @@ bun run test         # Run tests (requires DATALEGION_API_KEY)
 ## Pull Requests
 
 - Keep changes focused and scoped to a single feature or fix
-- Ensure `bun run lint` and `bun run build` pass before submitting
+- Ensure `bun run lint`, `bun run typecheck`, `bun run knip` and `bun run build` pass before submitting
 - Write a clear PR description explaining the change and motivation
 
 ## Code Style
