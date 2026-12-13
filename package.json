@@ -22,7 +22,7 @@
   "scripts": {
     "gen:version": "node scripts/gen-version.mjs",
     "build": "node scripts/gen-version.mjs && bun run tsc -p tsconfig.build.json && bun run tsc -p tsconfig.esm.json && echo '{\"type\":\"module\"}' > dist/esm/package.json",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 --concurrency auto",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "knip": "knip",
