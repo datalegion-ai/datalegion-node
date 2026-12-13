@@ -44,7 +44,7 @@ const client = new DataLegion();
 
 Look up a person by email, phone, social URL, name + location, or other identifiers.
 
-The people in these examples are made up, so a live lookup finds nobody (and costs nothing). Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
+The people in these examples are made up, so a live lookup will usually find nobody, and a miss costs nothing. Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
 
 ```typescript
 const sandbox = new DataLegion({ apiKey: 'legion_...', sandbox: true });
