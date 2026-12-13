@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 import { SANDBOX_PATHS } from '../src/client';
 import { AuthenticationError, BadRequestError, DataLegionError, InsufficientCreditsError, NotFoundError, PermissionDeniedError, RateLimitError, RequestTimeoutError, ServerError, ValidationError } from '../src/error';
 import { DataLegion } from '../src/index';
@@ -18,6 +18,8 @@ const MADE_UP_PROFILE = 'https://www.linkedin.com/in/jane-exampleton-0001/';
 
 const jsonResponse = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
   new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', ...headers }, status });
+
+const sentBody = (init?: RequestInit) => JSON.parse(init?.body as string) as Record<string, unknown>;
 
 describe('Client initialization', () => {
   test('throws DataLegionError when no API key is provided', () => {
@@ -70,8 +72,8 @@ describe('Person', () => {
     expect(response).toBeDefined();
     expect(Array.isArray(response.matches)).toBe(true);
     expect(typeof response.total).toBe('number');
-    if (response.matches.length > 0) {
-      const match = response.matches[0];
+    const [match] = response.matches;
+    if (match) {
       expect(match.person).toBeDefined();
       expect(typeof match.person.legion_id).toBe('string');
     }
@@ -86,8 +88,8 @@ describe('Person', () => {
     expect(response).toBeDefined();
     expect(Array.isArray(response.matches)).toBe(true);
     expect(typeof response.total).toBe('number');
-    if (response.matches.length > 0) {
-      const match = response.matches[0];
+    const [match] = response.matches;
+    if (match) {
       expect(match.person).toBeDefined();
       expect(typeof match.person.legion_id).toBe('string');
     }
@@ -173,8 +175,8 @@ describe('Utility', () => {
     expect(response).toBeDefined();
     expect(response.results).toBeDefined();
     expect(response.results.email).toBeDefined();
-    expect(typeof response.results.email.original).toBe('string');
-    expect('cleaned' in response.results.email).toBe(true);
+    expect(typeof response.results.email?.original).toBe('string');
+    expect('cleaned' in (response.results.email ?? {})).toBe(true);
   });
 
   test('hashEmail returns hashes', async () => {
@@ -185,7 +187,7 @@ describe('Utility', () => {
     expect(typeof response.normalized_email).toBe('string');
     expect(response.hashes).toBeDefined();
     expect(typeof response.hashes.sha256).toBe('string');
-    expect(response.hashes.sha256.length).toBeGreaterThan(0);
+    expect(response.hashes.sha256?.length).toBeGreaterThan(0);
   });
 
   test('validate returns validation response', async () => {
@@ -229,8 +231,7 @@ describe('Utility report (mocked)', () => {
 
   test('reportPerson posts the right method, path, and body', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const spy = vi.spyOn(client as any, '_request').mockResolvedValue(RESPONSE);
+    const spy = vi.spyOn(client, '_request').mockResolvedValue(RESPONSE);
     const result = await client.utility.reportPerson({
       correct_value: 'Chairman',
       field: 'job_title',
@@ -251,8 +252,7 @@ describe('Utility report (mocked)', () => {
 
   test('reportCompany posts to the company path', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const spy = vi.spyOn(client as any, '_request').mockResolvedValue({ ...RESPONSE, subject_type: 'company' });
+    const spy = vi.spyOn(client, '_request').mockResolvedValue({ ...RESPONSE, subject_type: 'company' });
     const result = await client.utility.reportCompany({
       comment: 'dupe of abc123',
       issue_level: 'record',
@@ -314,30 +314,29 @@ describe('Dynamic bulk enrich (mocked)', () => {
 
   test('dynamicBulkEnrich posts to /dynamic/person/enrich/bulk and returns results', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const spy = vi.spyOn(client as any, '_request').mockResolvedValue(RESPONSE);
+    const spy = vi.spyOn(client, '_request').mockResolvedValue(RESPONSE);
     const result = await client.person.dynamicBulkEnrich({ items: ITEMS });
     expect(spy).toHaveBeenCalledWith('POST', '/dynamic/person/enrich/bulk', { items: ITEMS });
     // phones-only row
-    expect(result.results[0].legion_id).toBe('L1');
-    expect(result.results[0].phones?.[0].number).toBe('+14255551234');
-    expect(result.results[0].mobile_phone).toBe('+14255551234');
+    expect(result.results[0]?.legion_id).toBe('L1');
+    expect(result.results[0]?.phones?.[0]?.number).toBe('+14255551234');
+    expect(result.results[0]?.mobile_phone).toBe('+14255551234');
     // emails-only row
-    expect(result.results[1].legion_id).toBe('L2');
-    expect(result.results[1].emails?.[0].address).toBe('john@y.com');
-    expect(result.results[1].work_email).toBe('john@y.com');
+    expect(result.results[1]?.legion_id).toBe('L2');
+    expect(result.results[1]?.emails?.[0]?.address).toBe('john@y.com');
+    expect(result.results[1]?.work_email).toBe('john@y.com');
     // phones + emails row (the combined group request)
-    expect(result.results[2].phones?.[0].number).toBe('+12065559999');
-    expect(result.results[2].emails?.[0].address).toBe('jane@x.com');
-    expect(result.results[2].mobile_phone).toBe('+12065559999');
-    expect(result.results[2].work_email).toBe('jane@x.com');
+    expect(result.results[2]?.phones?.[0]?.number).toBe('+12065559999');
+    expect(result.results[2]?.emails?.[0]?.address).toBe('jane@x.com');
+    expect(result.results[2]?.mobile_phone).toBe('+12065559999');
+    expect(result.results[2]?.work_email).toBe('jane@x.com');
     // no-match row: null legion_id, no fields, no error
-    expect(result.results[3].legion_id).toBeNull();
-    expect(result.results[3].error).toBeUndefined();
-    expect(result.results[3].phones).toBeUndefined();
+    expect(result.results[3]?.legion_id).toBeNull();
+    expect(result.results[3]?.error).toBeUndefined();
+    expect(result.results[3]?.phones).toBeUndefined();
     // errored row: null legion_id with an error message
-    expect(result.results[4].legion_id).toBeNull();
-    expect(result.results[4].error).toBe('No contract entitles the requested fields.');
+    expect(result.results[4]?.legion_id).toBeNull();
+    expect(result.results[4]?.error).toBe('No contract entitles the requested fields.');
   });
 });
 
@@ -373,25 +372,25 @@ describe('Request core (mocked fetch)', () => {
   });
 
   test('search and discover leave limit to the API (one result) unless given', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { matches: [], total: 0 }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { matches: [], total: 0 })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     await client.person.search({ query: "SELECT * FROM people WHERE state = 'ohio'" });
     await client.person.discover({ query: 'engineers in ohio' });
     await client.company.search({ query: "SELECT * FROM companies WHERE industry = 'banking'" });
     await client.company.discover({ query: 'banks in ohio' });
     await client.person.search({ limit: 25, query: "SELECT * FROM people WHERE state = 'ohio'" });
-    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    const bodies = fetchMock.mock.calls.map(([, init]) => sentBody(init));
     expect(bodies.map((b) => 'limit' in b)).toEqual([false, false, false, false, true]);
     expect(bodies[4]?.limit).toBe(25);
   });
 
   test('search sends a query object and a cursor and reads next_cursor', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { matches: [], next_cursor: 'abc', total: 0 }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { matches: [], next_cursor: 'abc', total: 0 })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     const query = { bool: { filter: [{ term: { job_title: 'engineer' } }] } };
     const first = await client.person.search({ limit: 10, query });
     await client.company.search({ cursor: first.next_cursor ?? undefined, query: { exists: { field: 'domain' } } });
-    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    const bodies = fetchMock.mock.calls.map(([, init]) => sentBody(init));
     expect(bodies[0]?.query).toEqual(query);
     expect('cursor' in (bodies[0] ?? {})).toBe(false);
     expect(bodies[1]?.cursor).toBe('abc');
@@ -399,21 +398,21 @@ describe('Request core (mocked fetch)', () => {
   });
 
   test('the client keeps no generatedQuery', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { matches: [], total: 0 }));
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { matches: [], total: 0 })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     await client.person.discover({ query: 'nurses in Ohio' });
     expect('generatedQuery' in client).toBe(false);
   });
 
   test('discover sends a cursor and reads next_cursor', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, {
       matches: [], next_cursor: 'abc', total: 0,
-    }));
+    })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     const first = await client.person.discover({ limit: 10, query: 'nurses in Ohio' });
     await client.person.discover({ cursor: first.next_cursor ?? undefined, query: 'nurses in Ohio' });
     await client.company.discover({ cursor: 'xyz', query: 'banks in Ohio' });
-    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    const bodies = fetchMock.mock.calls.map(([, init]) => sentBody(init));
     expect('cursor' in (bodies[0] ?? {})).toBe(false);
     expect([bodies[1]?.cursor, bodies[2]?.cursor]).toEqual(['abc', 'xyz']);
     expect(first.next_cursor).toBe('abc');
@@ -500,8 +499,7 @@ describe('Request core (mocked fetch)', () => {
 
   test('single enrich with an empty match set throws a clean 404 (not a TypeError)', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vi.spyOn(client as any, '_request').mockResolvedValue({ matches: [], total: 0 });
+    vi.spyOn(client, '_request').mockResolvedValue({ matches: [], total: 0 });
     const err = (await client.person
       .enrich({ social_url: MADE_UP_PROFILE })
       .then(() => null, (e: unknown) => e)) as DataLegionError;
@@ -535,8 +533,7 @@ describe('Person NPI (mocked)', () => {
       npi_primary_taxonomy_code: '207QA0505X',
       npi_taxonomies: [taxonomy],
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const spy = vi.spyOn(client as any, '_request').mockResolvedValue({ matches: [{ person }], total: 1 });
+    const spy = vi.spyOn(client, '_request').mockResolvedValue({ matches: [{ person }], total: 1 });
     const result = await client.person.enrich({ npi: '9000000015' });
     expect(spy).toHaveBeenCalledWith('POST', '/person/enrich', { npi: '9000000015' });
     expect(result.npi).toBe('9000000015');
@@ -549,8 +546,7 @@ describe('Person NPI (mocked)', () => {
 
   test('a response without NPI leaves the fields undefined', async () => {
     const client = new DataLegion({ apiKey: 'legion_testkey' });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vi.spyOn(client as any, '_request').mockResolvedValue({ matches: [{ person: { legion_id: 'p1' } }], total: 1 });
+    vi.spyOn(client, '_request').mockResolvedValue({ matches: [{ person: { legion_id: 'p1' } }], total: 1 });
     const result = await client.person.enrich({ email: 'jane@acme.com' });
     expect(result.npi).toBeUndefined();
     expect(result.npi_primary_taxonomy_code).toBeUndefined();
@@ -603,11 +599,11 @@ describe('Sandbox mode', () => {
   });
 
   const recordPaths = (seen: string[]) =>
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const path = new URL(input as string).pathname;
       seen.push(path);
       const body = path.endsWith('/enrich') ? { matches: [{ person: { legion_id: 'x' } }], total: 1 } : { results: {} };
-      return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, status: 200 });
+      return Promise.resolve(jsonResponse(200, body));
     });
 
   test('sends only the mirrored endpoints to /sandbox/', async () => {
@@ -644,15 +640,15 @@ describe('Search inputs, count and credits (mocked fetch)', () => {
     vi.restoreAllMocks();
   });
 
-  const calls = (fetchMock: ReturnType<typeof vi.spyOn>) =>
+  const calls = (fetchMock: MockInstance<typeof fetch>) =>
     fetchMock.mock.calls.map(([url, init]) => ({
-      body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined,
+      body: init?.body ? sentBody(init) : undefined,
       method: init?.method,
-      path: new URL(String(url)).pathname,
+      path: new URL(url as string).pathname,
     }));
 
   test('search sends each input by its own name', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { matches: [], total: 0 }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { matches: [], total: 0 })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     await client.person.search({ filters: { job_title: 'nurse', state_code: ['TX'] } });
     await client.person.search({ sql: "SELECT * FROM people WHERE state = 'ohio'" });
@@ -666,7 +662,7 @@ describe('Search inputs, count and credits (mocked fetch)', () => {
   });
 
   test('count posts to the count route and reads the total', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { total: 1200, total_status: 'about' }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { total: 1200, total_status: 'about' })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     const counted = await client.person.count({ filters: { job_title: 'nurse' } });
     await client.company.count({ sql: "SELECT * FROM companies WHERE industry = 'banking'" });
@@ -678,17 +674,17 @@ describe('Search inputs, count and credits (mocked fetch)', () => {
   });
 
   test('the sandbox routes the count', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, { total: 10, total_status: 'under' }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { total: 10, total_status: 'under' })));
     const client = new DataLegion({ apiKey: 'legion_testkey', sandbox: true });
     await client.person.count({ filters: { city: 'austin' } });
     expect(calls(fetchMock)[0]?.path).toBe('/sandbox/person/search/count');
   });
 
   test('credits.balance reads the team credits', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => jsonResponse(200, {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, {
       contracts: [{ credits_remaining: 380, endpoint: '/person', is_unlimited: false }],
       team: { team_id: 1, team_name: 'Acme' },
-    }));
+    })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     const balance = await client.credits.balance();
     expect(calls(fetchMock).map((c) => [c.method, c.path])).toEqual([['GET', '/credits']]);
