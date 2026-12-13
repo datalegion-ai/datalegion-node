@@ -44,6 +44,16 @@ const client = new DataLegion();
 
 Look up a person by email, phone, social URL, name + location, or other identifiers.
 
+The people in these examples are made up, so a live lookup will usually find nobody, and a miss costs nothing. Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
+
+```typescript
+const sandbox = new DataLegion({ apiKey: 'legion_...', sandbox: true });
+const sample = await sandbox.person.enrich({ email: 'john@example.com' });
+console.log(sample.full_name); // a sample record
+```
+
+Then look up someone you know:
+
 ```typescript
 const person = await client.person.enrich({ email: 'john@example.com' });
 console.log(person.full_name);
@@ -101,15 +111,16 @@ await client.person.search({
 });
 ```
 
-For deep paging and exports, send each page's `next_cursor` back as `cursor` (instead of `offset`). The last page has no `next_cursor`. A cursor belongs to one search on one dataset build, so after a new build, start again from the first page.
+For deep paging and exports, send each page's `next_cursor` back as `cursor` (instead of `offset`). The last page has no `next_cursor`. Each record returned costs a credit, so cap how many you collect. A cursor belongs to one search on one dataset build, so after a new build, start again from the first page.
 
 ```typescript
-let cursor: string | undefined;
-do {
-  const page = await client.person.search({ filters: { state_code: 'OH' }, limit: 100, cursor });
-  for (const match of page.matches) console.log(match.person.legion_id);
-  cursor = page.next_cursor ?? undefined;
-} while (cursor);
+const filters = { state_code: 'OH' };
+let page = await client.person.search({ filters, limit: 100 });
+const people = [...page.matches];
+while (page.next_cursor && people.length < 1000) {
+  page = await client.person.search({ cursor: page.next_cursor, filters, limit: 100 });
+  people.push(...page.matches);
+}
 ```
 
 Company search takes the same inputs and `cursor`.
@@ -133,12 +144,12 @@ For the next page, send `next_cursor` back as `cursor` with the same `query`: it
 
 ```typescript
 const query = 'engineers in San Francisco who worked at Google';
-let cursor: string | undefined;
-do {
-  const page = await client.person.discover({ cursor, limit: 100, query });
-  for (const match of page.matches) console.log(match.person.legion_id);
-  cursor = page.next_cursor ?? undefined;
-} while (cursor);
+let page = await client.person.discover({ limit: 100, query });
+const people = [...page.matches];
+while (page.next_cursor && people.length < 1000) { // each record costs a credit
+  page = await client.person.discover({ cursor: page.next_cursor, limit: 100, query });
+  people.push(...page.matches);
+}
 ```
 
 ## Company Enrichment
@@ -201,7 +212,7 @@ for (const [field, result] of Object.entries(cleaned.results)) {
 Hash an email address (SHA-256, SHA-1, MD5).
 
 ```typescript
-const hashed = await client.utility.hashEmail({ email: 'john@example.com' });
+const hashed = await client.utility.hashEmail({ email: 'John.Doe+tag@gmail.com' });
 console.log(hashed.hashes.sha256);
 ```
 
