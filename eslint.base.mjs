@@ -25,6 +25,7 @@ const base = [
       'unused-imports': unusedImports,
     },
     rules: {
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
       '@eslint-community/eslint-comments/require-description': 'error',
       '@stylistic/array-bracket-newline': ['error', { multiline: true }],
       '@stylistic/array-bracket-spacing': ['error', 'never'],
@@ -54,7 +55,7 @@ const base = [
       '@stylistic/key-spacing': ['error', { afterColon: true, beforeColon: false }],
       '@stylistic/keyword-spacing': ['error', { after: true, before: true }],
       '@stylistic/linebreak-style': ['error', 'unix'],
-      // Comments wrap at 120 (fleet rule); code width is left to review
+      // Comments wrap at 120; code width is left to review
       '@stylistic/max-len': ['error', { code: 10000, comments: 120, ignoreUrls: true }],
       '@stylistic/new-parens': 'error',
       '@stylistic/no-confusing-arrow': ['error', { allowParens: true }],
@@ -256,7 +257,7 @@ const base = [
       'symbol-description': 'error',
       'unused-imports/no-unused-imports': 'error',
       'unused-imports/no-unused-vars': [
-        'warn', {
+        'error', {
           args: 'after-used',
           argsIgnorePattern: '^_',
           vars: 'all',
@@ -278,9 +279,14 @@ const base = [
     rules: { 'no-console': 'off' },
   },
   {
-    // No tsconfig covers these
+    // No tsconfig covers these, so the checks types would do are done by name
     files: ['**/*.{js,mjs,cjs}'],
     ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: Object.fromEntries(['Buffer', 'console', 'fetch', 'process', 'URL'].map((name) => [name, 'readonly'])),
+    },
+    rules: { ...tseslint.configs.disableTypeChecked.rules, camelcase: ['error', { properties: 'never' }], 'no-undef': 'error' },
   },
 ];
 
