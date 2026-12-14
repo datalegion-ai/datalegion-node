@@ -160,7 +160,7 @@ Look up a company by domain, name, LinkedIn ID, social URL, or ticker symbol.
 const company = await client.company.enrich({ domain: 'google.com' });
 console.log(company.name?.cleaned);
 console.log(company.industry, '-', company.size);
-console.log('Employees:', company.legion_employee_count);
+console.log('Employees:', company.legion_employee_count); // a Premium field: absent on a plan without it
 ```
 
 ## Company Search
