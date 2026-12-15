@@ -463,6 +463,10 @@ export class DataLegion {
       try {
         answer = await this._attempt(url, init, deadline, method, path);
         if (answer.response.ok) { return answer.data as T; }
+        // A browser hides the redirect: status 0, no Location
+        if (answer.response.type === 'opaqueredirect') {
+          throw new DataLegionError(0, 'redirect', 'The API answered with a redirect, which the client never follows, since it would send your key there. Use the final address as baseURL.');
+        }
         if (answer.response.status >= 300 && answer.response.status < 400) {
           throw new DataLegionError(
             answer.response.status,

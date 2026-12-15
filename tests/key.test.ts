@@ -24,4 +24,13 @@ describe('the API key', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe('manual');
   });
+
+  it("names a browser's hidden redirect too", async () => {
+    const hidden = new Response(null, { status: 200 });
+    Object.defineProperty(hidden, 'type', { value: 'opaqueredirect' });
+    Object.defineProperty(hidden, 'status', { value: 0 });
+    Object.defineProperty(hidden, 'ok', { value: false });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(hidden);
+    await expect(new DataLegion({ apiKey: 'legion_test' }).health()).rejects.toMatchObject({ error: 'redirect', statusCode: 0 });
+  });
 });
