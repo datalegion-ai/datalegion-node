@@ -183,7 +183,7 @@ export class CreditsResource {
     return this._client._request<CreditsResponse>('GET', '/credits');
   }
 
-  /** Records returned and credits used over a period, by endpoint and by status. Free. */
+  /** Items and credits used over a period, by endpoint and by status. Free. */
   async usage(params: UsageParams = {}): Promise<UsageResponse> {
     const query = new URLSearchParams(
       Object.entries(params)

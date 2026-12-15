@@ -668,8 +668,9 @@ export interface UsageParams {
 }
 
 /**
- * Records returned and credits used over a period, in all and by endpoint and by status. `total_requests`
- * and the two breakdowns count records returned: the API's name is older.
+ * Items and credits used over a period, in all and by endpoint and by status. `total_requests` and the two
+ * breakdowns count items, under the API's older name: one per record returned, and one per call that
+ * returned none (a no-match or an error); a search or Discover page that found nothing counts none.
  */
 export interface UsageResponse {
   summary: {
