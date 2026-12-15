@@ -220,6 +220,62 @@ export class UtilityResource {
   }
 }
 
+/** The error for an error response. */
+const errorFor = (status: number, errorBody: ErrorResponse): DataLegionError => {
+  const errorCode = errorBody?.error ?? 'api_error';
+  const errorMessage = errorBody?.message ?? `API request failed with status ${status}`;
+  const errorDetails = (errorBody?.details as Record<string, unknown> | unknown[] | null) ?? null;
+
+  const ErrorClass = STATUS_ERRORS[status];
+  if (ErrorClass) {
+    return new ErrorClass(errorCode, errorMessage, errorDetails);
+  }
+  if (status >= 500) {
+    return new ServerError(status, errorCode, errorMessage, errorDetails);
+  }
+  return new DataLegionError(status, errorCode, errorMessage, errorDetails);
+};
+
+// Answers no credits were spent on: a rate limit, and the API not taking requests
+const RETRY_STATUSES = new Set([429, 503]);
+// Our limits can run by the month: a longer wait is no wait at all
+const LONGEST_WAIT_MS = 60_000;
+
+/** A connection the API refused: nothing reached it, so nothing was charged. */
+class RefusedConnection extends Error {
+  constructor(readonly error: DataLegionError) {
+    super(error.message);
+  }
+}
+
+// Node puts the code on the error's cause, Bun on the error itself
+const refused = (err: unknown): boolean => {
+  const failed = err as { code?: string; cause?: { code?: string } } | null;
+  return failed?.code === 'ECONNREFUSED' || failed?.cause?.code === 'ECONNREFUSED';
+};
+
+/**
+ * Milliseconds to wait before trying again, or `null` when the answer is final.
+ *
+ * `response` null is a refused connection. A 500, 502, 504 or a timeout is never tried again, since
+ * it may have been charged. A wait that would end after `deadline` is none.
+ */
+const retryWait = (
+  attempt: number,
+  retries: number,
+  response: Response | null,
+  deadline: number,
+): number | null => {
+  if (attempt >= retries) { return null; }
+  if (response && !RETRY_STATUSES.has(response.status)) { return null; }
+  const asked = response ? numHeader(response.headers, 'Retry-After') : null;
+  const wait = asked !== null ? asked * 1000 : 1000 * 2 ** attempt;
+  if (wait > LONGEST_WAIT_MS || Date.now() + wait > deadline) { return null; }
+  return wait;
+};
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * TypeScript client for the Data Legion API.
  *
@@ -301,6 +357,9 @@ export class DataLegion {
   /** @internal */
   private _sandbox: boolean;
 
+  /** @internal */
+  private _maxRetries: number;
+
   /**
    * Create a new Data Legion client.
    *
@@ -329,6 +388,7 @@ export class DataLegion {
     this._timeout = options.timeout ?? DEFAULT_TIMEOUT;
     this._defaultHeaders = options.defaultHeaders ?? {};
     this._sandbox = options.sandbox ?? false;
+    this._maxRetries = Math.max(0, options.maxRetries ?? 0);
 
     this.company = new CompanyResource(this);
     this.person = new PersonResource(this);
@@ -392,17 +452,46 @@ export class DataLegion {
       init.body = JSON.stringify(stripUndefined(body as Record<string, unknown>));
     }
 
-    // Abort the request once the timeout elapses. The signal stays attached
-    // through the body read below, so a response that streams its headers and
-    // then stalls the body is still bounded by the timeout.
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this._timeout);
-    init.signal = controller.signal;
+    // The whole call, waits included, ends within the timeout
+    const deadline = Date.now() + this._timeout;
+    for (let attempt = 0; ; attempt++) {
+      let answer: { response: Response; data: unknown } | null = null;
+      let wait: number | null;
+      try {
+        answer = await this._attempt(url, init, deadline, method, path);
+        if (answer.response.ok) { return answer.data as T; }
+        wait = retryWait(attempt, this._maxRetries, answer.response, deadline);
+      } catch (err: unknown) {
+        if (!(err instanceof RefusedConnection)) { throw err; }
+        wait = retryWait(attempt, this._maxRetries, null, deadline);
+        if (wait === null) { throw err.error; }
+      }
+      if (wait === null && answer) {
+        throw errorFor(answer.response.status, answer.data as ErrorResponse);
+      }
+      await sleep(wait ?? 0);
+    }
+  }
 
+  /**
+   * One attempt: the response and its parsed body, aborted at the deadline. The signal stays attached
+   * through the body read, so a response that streams its headers and then stalls is still bounded.
+   *
+   * @internal
+   */
+  private async _attempt(
+    url: string,
+    init: RequestInit,
+    deadline: number,
+    method: string,
+    path: string,
+  ): Promise<{ response: Response; data: unknown }> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(deadline - Date.now(), 0));
     let response: Response;
     let rawBody: string;
     try {
-      response = await fetch(url, init);
+      response = await fetch(url, { ...init, signal: controller.signal });
       this._captureHeaders(response.headers);
       rawBody = await response.text();
     } catch (err: unknown) {
@@ -413,11 +502,12 @@ export class DataLegion {
           `Request to ${method} ${path} timed out after ${this._timeout}ms`,
         );
       }
-      throw new DataLegionError(
+      const error = new DataLegionError(
         0,
         'connection_error',
         `Failed to connect to ${url}: ${(err as Error).message}`,
       );
+      throw refused(err) ? new RefusedConnection(error) : error;
     } finally {
       clearTimeout(timer);
     }
@@ -430,23 +520,6 @@ export class DataLegion {
     } catch {
       data = { error: 'unknown', message: rawBody };
     }
-
-    if (response.ok) {
-      return data as T;
-    }
-
-    const errorBody = data as ErrorResponse;
-    const errorCode = errorBody?.error ?? 'api_error';
-    const errorMessage = errorBody?.message ?? `API request failed with status ${response.status}`;
-    const errorDetails = (errorBody?.details as Record<string, unknown> | unknown[] | null) ?? null;
-
-    const ErrorClass = STATUS_ERRORS[response.status];
-    if (ErrorClass) {
-      throw new ErrorClass(errorCode, errorMessage, errorDetails);
-    }
-    if (response.status >= 500) {
-      throw new ServerError(response.status, errorCode, errorMessage, errorDetails);
-    }
-    throw new DataLegionError(response.status, errorCode, errorMessage, errorDetails);
+    return { data, response };
   }
 }
