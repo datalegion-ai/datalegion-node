@@ -344,7 +344,7 @@ try {
 | `ServerError`              | 5xx         | Server or gateway error                       |
 | `DataLegionError`          | any         | Base class for all errors                     |
 
-Each error exposes `statusCode`, `error`, `message`, and `details` properties. The client doesn't retry unless you pass `maxRetries` (2 is a good start): it then tries again after a 429 or a 503, or a connection the API refused, none of which spends credits, waiting as `Retry-After` asks (else 1, then 2 seconds); the whole call, waits included, ends within `timeout`, and a wait over 60 seconds rejects at once. A 500, 502, 504 or a timeout is never tried again, since it may have been charged. The response fields (`client.retryAfter` and the rest) describe the last answer received. Without it, on a 429 `client.retryAfter` holds the seconds to wait.
+Each error exposes `statusCode`, `error`, `message`, and `details` properties. The client never follows a redirect, since it would send your key to another address: a 3xx rejects with error `redirect`, and its message names the address to use as `baseURL`. The client doesn't retry unless you pass `maxRetries` (2 is a good start): it then tries again after a 429 or a 503, or a connection the API refused, none of which spends credits, waiting as `Retry-After` asks (else 1, then 2 seconds); the whole call, waits included, ends within `timeout`, and a wait over 60 seconds rejects at once. A 500, 502, 504 or a timeout is never tried again, since it may have been charged. The response fields (`client.retryAfter` and the rest) describe the last answer received. Without it, on a 429 `client.retryAfter` holds the seconds to wait.
 
 ## Sandbox
 

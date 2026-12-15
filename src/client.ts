@@ -388,7 +388,8 @@ export class DataLegion {
    * @throws DataLegionError (`missing_api_key`) when no key is given or set.
    */
   constructor(options: ClientOptions = {}) {
-    const apiKey = options.apiKey ?? process.env.DATALEGION_API_KEY;
+    // Trimmed: a key read from a file or pasted with a newline is otherwise refused
+    const apiKey = (options.apiKey ?? process.env.DATALEGION_API_KEY)?.trim();
 
     if (!apiKey) {
       throw new DataLegionError(
@@ -460,7 +461,9 @@ export class DataLegion {
       ...this._defaultHeaders,
     };
 
-    const init: RequestInit = { headers, method };
+    // Never followed: a redirect would carry the key to another host. Not 'error', which fails every
+    // request on Cloudflare Workers
+    const init: RequestInit = { headers, method, redirect: 'manual' };
 
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -475,6 +478,17 @@ export class DataLegion {
       try {
         answer = await this._attempt(url, init, deadline, method, path);
         if (answer.response.ok) { return answer.data as T; }
+        // A browser hides the redirect: status 0, no Location
+        if (answer.response.type === 'opaqueredirect') {
+          throw new DataLegionError(0, 'redirect', 'The API answered with a redirect, which the client never follows, since it would send your key there. Use the final address as baseURL.');
+        }
+        if (answer.response.status >= 300 && answer.response.status < 400) {
+          throw new DataLegionError(
+            answer.response.status,
+            'redirect',
+            `The API answered with a redirect${answer.response.headers.get('Location') ? ` to ${answer.response.headers.get('Location')}` : ''}, which the client never follows, since it would send your key there. Use the final address as baseURL.`,
+          );
+        }
         wait = retryWait(attempt, this._maxRetries, answer.response, deadline);
       } catch (err: unknown) {
         if (!(err instanceof RefusedConnection)) { throw err; }
