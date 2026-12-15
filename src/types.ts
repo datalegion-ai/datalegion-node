@@ -804,4 +804,12 @@ export interface ClientOptions {
    * real record has, and use no credits. Utilities call the real API (they are free). Defaults to `false`.
    */
   sandbox?: boolean;
+  /**
+   * Times to try again after a 429 or a 503, or a connection the API refused, none of which spends credits.
+   * Off (`0`) unless you set it; `2` is a good start. Each wait is the `Retry-After` the API asks for, else 1
+   * then 2 seconds; one over 60 seconds, or one that would pass `timeout`, rejects at once. A 500, 502, 504
+   * or a timeout is never tried again, since it may have been charged. The whole call, waits included, ends
+   * within `timeout`.
+   */
+  maxRetries?: number;
 }
