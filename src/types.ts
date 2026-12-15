@@ -658,13 +658,16 @@ export interface CreditsResponse {
   contracts: CreditContract[];
 }
 
-/** Parameters for `client.credits.usage()`: the last 30 days to today unless given (YYYY-MM-DD). */
+/** Parameters for `client.credits.usage()`: the last 30 days to today unless given (`Date` or YYYY-MM-DD). */
 export interface UsageParams {
-  start_date?: string;
-  end_date?: string;
+  start_date?: Date | string;
+  end_date?: Date | string;
 }
 
-/** The team's requests and credits over a period, in all and by endpoint and by status. */
+/**
+ * Records returned and credits used over a period, in all and by endpoint and by status. `total_requests`
+ * and the two breakdowns count records returned: the API's name is older.
+ */
 export interface UsageResponse {
   summary: {
     total_requests: number;

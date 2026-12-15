@@ -44,7 +44,12 @@ describe('usage and report status', () => {
     const seen = urls();
     const usage = await client().credits.usage({ start_date: '2026-11-01' });
     await client().credits.usage();
-    expect(seen).toEqual(['https://api.test/credits/usage?start_date=2026-11-01', 'https://api.test/credits/usage']);
+    await client().credits.usage({ end_date: new Date(Date.UTC(2026, 10, 30)) });
+    expect(seen).toEqual([
+      'https://api.test/credits/usage?start_date=2026-11-01',
+      'https://api.test/credits/usage',
+      'https://api.test/credits/usage?end_date=2026-11-30',
+    ]);
     expect([usage.summary.total_credits_used, usage.period.end_date]).toEqual([9, '2026-11-30']);
   });
 

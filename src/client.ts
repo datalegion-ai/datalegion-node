@@ -183,10 +183,12 @@ export class CreditsResource {
     return this._client._request<CreditsResponse>('GET', '/credits');
   }
 
-  /** Requests and credits used over a period, by endpoint and by status. Free. */
+  /** Records returned and credits used over a period, by endpoint and by status. Free. */
   async usage(params: UsageParams = {}): Promise<UsageResponse> {
     const query = new URLSearchParams(
-      Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      Object.entries(params)
+        .filter((entry): entry is [string, Date | string] => entry[1] instanceof Date || typeof entry[1] === 'string')
+        .map(([name, value]) => [name, value instanceof Date ? value.toISOString().slice(0, 10) : value]),
     ).toString();
     return this._client._request<UsageResponse>('GET', `/credits/usage${query ? `?${query}` : ''}`);
   }
