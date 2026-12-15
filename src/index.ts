@@ -63,6 +63,8 @@ export type {
   Ticker,
   TimeBucketFloat,
   TimeBucketInt,
+  UsageParams,
+  UsageResponse,
   ValidateParams,
   ValidationErrorDetail,
   ValidationResponse,

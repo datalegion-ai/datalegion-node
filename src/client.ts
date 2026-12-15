@@ -1,6 +1,6 @@
 import { AuthenticationError, BadRequestError, DataLegionError, type FixedStatusError, InsufficientCreditsError, NotFoundError, PermissionDeniedError, RateLimitError, RequestTimeoutError, ServerError, ValidationError } from './error.js';
 import { VERSION } from './version.js';
-import type { BulkCompanyEnrichResponse, BulkPersonEnrichResponse, CleanParams, ClientOptions, CompanyBulkEnrichParams, CompanyEnrichParams, CompanyMatchesResponse, CompanyResponse, CountParams, CountResponse, CreditsResponse, DataIssueReportResponse, DiscoverParams, DynamicBulkEnrichParams, DynamicBulkPersonEnrichResponse, EmailHashResponse, ErrorResponse, FieldCleanResponse, HashEmailParams, HealthResponse, PersonBulkEnrichParams, PersonEnrichParams, PersonMatchesResponse, PersonResponse, ReportParams, SearchParams, ValidateParams, ValidationResponse } from './types.js';
+import type { BulkCompanyEnrichResponse, BulkPersonEnrichResponse, CleanParams, ClientOptions, CompanyBulkEnrichParams, CompanyEnrichParams, CompanyMatchesResponse, CompanyResponse, CountParams, CountResponse, CreditsResponse, DataIssueReportResponse, DiscoverParams, DynamicBulkEnrichParams, DynamicBulkPersonEnrichResponse, EmailHashResponse, ErrorResponse, FieldCleanResponse, HashEmailParams, HealthResponse, PersonBulkEnrichParams, PersonEnrichParams, PersonMatchesResponse, PersonResponse, ReportParams, SearchParams, UsageParams, UsageResponse, ValidateParams, ValidationResponse } from './types.js';
 
 const DEFAULT_BASE_URL = 'https://api.datalegion.ai';
 const DEFAULT_TIMEOUT = 60_000;
@@ -182,6 +182,16 @@ export class CreditsResource {
   async balance(): Promise<CreditsResponse> {
     return this._client._request<CreditsResponse>('GET', '/credits');
   }
+
+  /** Records returned and credits used over a period, by endpoint and by status. Free. */
+  async usage(params: UsageParams = {}): Promise<UsageResponse> {
+    const query = new URLSearchParams(
+      Object.entries(params)
+        .filter((entry): entry is [string, Date | string] => entry[1] instanceof Date || typeof entry[1] === 'string')
+        .map(([name, value]) => [name, value instanceof Date ? value.toISOString().slice(0, 10) : value]),
+    ).toString();
+    return this._client._request<UsageResponse>('GET', `/credits/usage${query ? `?${query}` : ''}`);
+  }
 }
 
 /** Utility API methods. */
@@ -217,6 +227,11 @@ export class UtilityResource {
   /** Report a data-quality issue with a company record. */
   async reportCompany(params: ReportParams): Promise<DataIssueReportResponse> {
     return this._client._request<DataIssueReportResponse>('POST', '/utility/report/company', params);
+  }
+
+  /** A report your team submitted, with its status. Another team's report is not found. Free. */
+  async reportStatus(reportId: number): Promise<DataIssueReportResponse> {
+    return this._client._request<DataIssueReportResponse>('GET', `/utility/report/${Math.trunc(reportId)}`);
   }
 }
 

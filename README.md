@@ -254,6 +254,13 @@ console.log(report.report_id, report.status);
 
 Company records use `client.utility.reportCompany()` with the same parameters.
 
+A report's status, by the `report_id` its answer gave (only your team's reports):
+
+```typescript
+const report = await client.utility.reportStatus(7);
+console.log(report.status);
+```
+
 ## Credits
 
 ```typescript
@@ -261,6 +268,13 @@ const balance = await client.credits.balance();
 for (const contract of balance.contracts) {
   console.log(contract.endpoint, contract.credits_remaining); // '/person' 380 (null when unlimited)
 }
+```
+
+Usage over a period, the last 30 days unless you give dates (`'YYYY-MM-DD'`, or a `Date`, read as its UTC day). Its counts are records returned, under the API's older name `total_requests`:
+
+```typescript
+const usage = await client.credits.usage({ start_date: '2026-11-01', end_date: '2026-11-30' });
+console.log(usage.summary.total_credits_used, usage.summary.by_endpoint);
 ```
 
 ## Health Check
