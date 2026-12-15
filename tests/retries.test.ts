@@ -3,15 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLegion, DataLegionError, RateLimitError, ServerError } from '../src/index';
 
 const refused = (): Error => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } });
+const bunRefused = (): Error => Object.assign(new TypeError('Unable to connect'), { code: 'ECONNREFUSED' });
 const reset = (): Error => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
 
-const answers = (steps: (number | 'refused' | 'reset')[], retryAfter?: string): { calls: () => number } => {
+const answers = (steps: (number | 'refused' | 'reset' | 'bun')[], retryAfter?: string): { calls: () => number } => {
   let n = 0;
   vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
     const step = steps[Math.min(n, steps.length - 1)];
     n += 1;
     if (step === 'refused') { return Promise.reject(refused()); }
     if (step === 'reset') { return Promise.reject(reset()); }
+    if (step === 'bun') { return Promise.reject(bunRefused()); }
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (retryAfter) { headers['Retry-After'] = retryAfter; }
     return Promise.resolve(new Response(JSON.stringify(step === 200 ? { status: 'ok' } : { error: 'x' }), { headers, status: step }));
@@ -47,7 +49,7 @@ describe('maxRetries', () => {
     expect([calls(), waited]).toEqual([1, 0]);
   });
 
-  it.each([429, 503, 'refused'] as const)('tries %s again, after 1 then 2 seconds', async (first) => {
+  it.each([429, 503, 'refused', 'bun'] as const)('tries %s again, after 1 then 2 seconds', async (first) => {
     const { calls } = answers([first, first, 200]);
     const { outcome, waited } = await run(client({ maxRetries: 2 }).health());
     expect(outcome).toEqual({ value: { status: 'ok' } });

@@ -248,9 +248,10 @@ class RefusedConnection extends Error {
   }
 }
 
+// Node puts the code on the error's cause, Bun on the error itself
 const refused = (err: unknown): boolean => {
-  const cause = (err as { cause?: { code?: string } })?.cause;
-  return cause?.code === 'ECONNREFUSED';
+  const failed = err as { code?: string; cause?: { code?: string } } | null;
+  return failed?.code === 'ECONNREFUSED' || failed?.cause?.code === 'ECONNREFUSED';
 };
 
 /**
