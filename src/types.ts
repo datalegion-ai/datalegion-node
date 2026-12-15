@@ -658,7 +658,10 @@ export interface CreditsResponse {
   contracts: CreditContract[];
 }
 
-/** Parameters for `client.credits.usage()`: the last 30 days to today unless given (`Date` or YYYY-MM-DD). */
+/**
+ * Parameters for `client.credits.usage()`: the last 30 days to today unless given. `'YYYY-MM-DD'` is exact; a
+ * `Date` is read as its UTC day, so local midnight east of UTC is the day before.
+ */
 export interface UsageParams {
   start_date?: Date | string;
   end_date?: Date | string;

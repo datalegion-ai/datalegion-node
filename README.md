@@ -270,7 +270,7 @@ for (const contract of balance.contracts) {
 }
 ```
 
-Usage over a period, the last 30 days unless you give dates (`Date` or `'YYYY-MM-DD'`). Its counts are records returned, under the API's older name `total_requests`:
+Usage over a period, the last 30 days unless you give dates (`'YYYY-MM-DD'`, or a `Date`, read as its UTC day). Its counts are records returned, under the API's older name `total_requests`:
 
 ```typescript
 const usage = await client.credits.usage({ start_date: '2026-11-01', end_date: '2026-11-30' });
