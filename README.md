@@ -138,15 +138,14 @@ const results = await client.person.discover({
 for (const match of results.matches) {
   console.log(match.person.full_name);
 }
-```
 
-A page with records says how the query was read: each condition the search applied, the record fields it reads, its values and the query's own words. Check it before paging on.
-
-```typescript
+// How the query was read: each condition the search applied (on a page with records)
 for (const condition of results.interpretation?.conditions ?? []) {
   console.log(condition.fields, condition.value, condition.excluded, condition.asked);
 }
 ```
+
+A page with records says how the query was read: each condition the search applied, the record fields it reads, its values and the query's own words. Check it before paging on.
 
 For the next page, send `next_cursor` back as `cursor` with the same `query`: it reruns the same search, past 10,000 results too. Company discover pages the same way.
 
