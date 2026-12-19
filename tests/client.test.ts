@@ -384,6 +384,26 @@ describe('Request core (mocked fetch)', () => {
     expect(bodies[4]?.limit).toBe(25);
   });
 
+  test('discover reads how the query was read, and none where a page carries none', async () => {
+    const condition = {
+      asked: 'nurses', excluded: false, fields: ['job_title'], unknown_kept: false, value: ['nurse'],
+    };
+    const pages = [
+      { interpretation: { conditions: [condition] }, matches: [], total: 1 },
+      { interpretation: { conditions: [condition] }, matches: [], total: 1 },
+      { matches: [], total: 0 },
+    ];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, pages.shift() ?? {})));
+    const client = new DataLegion({ apiKey: 'legion_testkey' });
+    const person = await client.person.discover({ query: 'nurses in Ohio' });
+    const company = await client.company.discover({ query: 'banks in Ohio' });
+    const empty = await client.person.discover({ query: 'nurses in Ohio' });
+    for (const page of [person, company]) {
+      expect(page.interpretation?.conditions).toEqual([condition]);
+    }
+    expect(empty.interpretation).toBeUndefined();
+  });
+
   test('search sends a query object and a cursor and reads next_cursor', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, { matches: [], next_cursor: 'abc', total: 0 })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });

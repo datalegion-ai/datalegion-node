@@ -369,6 +369,34 @@ export interface PersonMatchesResponse {
   next_cursor?: string | null;
 }
 
+/** One condition Discover's search applied, as it read the query. */
+export interface DiscoverCondition {
+  /** The record fields it reads, by their paths in the response. */
+  fields: string[];
+  /**
+   * What it asks of them, as the search compares it: values (any of), a bound such as `{ gte: 200 }`
+   * (a date as YYYY-MM or YYYY, a growth rate as a ratio), true, false, or null when it matches words in
+   * the field.
+   */
+  value: unknown;
+  /** The query leaves these values out. */
+  excluded: boolean;
+  /** Records with no value in the fields are kept too. */
+  unknown_kept: boolean;
+  /** The query's own words that asked for it. */
+  asked?: string | null;
+}
+
+/** How Discover read the query: every record returned meets each condition. */
+export interface DiscoverInterpretation {
+  conditions: DiscoverCondition[];
+}
+
+/** A Discover page of people; `interpretation` on a page that reads the query and has records. */
+export interface PersonDiscoverResponse extends PersonMatchesResponse {
+  interpretation?: DiscoverInterpretation | null;
+}
+
 /** A single result from a Person Bulk Enrichment request. */
 export interface BulkPersonItemResult {
   matches?: PersonMatch[] | null;
@@ -409,6 +437,11 @@ export interface CompanyMatchesResponse {
   total: number;
   /** Send back as `cursor`, with the same query, for the next page: null on the last page. */
   next_cursor?: string | null;
+}
+
+/** A Discover page of companies; `interpretation` on a page that reads the query and has records. */
+export interface CompanyDiscoverResponse extends CompanyMatchesResponse {
+  interpretation?: DiscoverInterpretation | null;
 }
 
 /** A single result from a Company Bulk Enrichment request. */
