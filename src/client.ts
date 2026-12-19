@@ -1,6 +1,6 @@
 import { AuthenticationError, BadRequestError, DataLegionError, type FixedStatusError, InsufficientCreditsError, NotFoundError, PermissionDeniedError, RateLimitError, RequestTimeoutError, ServerError, ValidationError } from './error.js';
 import { VERSION } from './version.js';
-import type { BulkCompanyEnrichResponse, BulkPersonEnrichResponse, CleanParams, ClientOptions, CompanyBulkEnrichParams, CompanyEnrichParams, CompanyMatchesResponse, CompanyResponse, CountParams, CountResponse, CreditsResponse, DataIssueReportResponse, DiscoverParams, DynamicBulkEnrichParams, DynamicBulkPersonEnrichResponse, EmailHashResponse, ErrorResponse, FieldCleanResponse, HashEmailParams, HealthResponse, PersonBulkEnrichParams, PersonEnrichParams, PersonMatchesResponse, PersonResponse, ReportParams, SearchParams, UsageParams, UsageResponse, ValidateParams, ValidationResponse } from './types.js';
+import type { BulkCompanyEnrichResponse, BulkPersonEnrichResponse, CleanParams, ClientOptions, CompanyBulkEnrichParams, CompanyDiscoverResponse, CompanyEnrichParams, CompanyMatchesResponse, CompanyResponse, CountParams, CountResponse, CreditsResponse, DataIssueReportResponse, DiscoverParams, DynamicBulkEnrichParams, DynamicBulkPersonEnrichResponse, EmailHashResponse, ErrorResponse, FieldCleanResponse, HashEmailParams, HealthResponse, PersonBulkEnrichParams, PersonDiscoverResponse, PersonEnrichParams, PersonMatchesResponse, PersonResponse, ReportParams, SearchParams, UsageParams, UsageResponse, ValidateParams, ValidationResponse } from './types.js';
 
 const DEFAULT_BASE_URL = 'https://api.datalegion.ai';
 const DEFAULT_TIMEOUT = 60_000;
@@ -96,8 +96,8 @@ export class PersonResource {
   }
 
   /** Discover people using a natural language query. */
-  async discover(params: DiscoverParams): Promise<PersonMatchesResponse> {
-    return this._client._request<PersonMatchesResponse>('POST', '/person/discover', params);
+  async discover(params: DiscoverParams): Promise<PersonDiscoverResponse> {
+    return this._client._request<PersonDiscoverResponse>('POST', '/person/discover', params);
   }
 
   /** Enrich multiple people in a single request (1-50 items). */
@@ -158,8 +158,8 @@ export class CompanyResource {
   }
 
   /** Discover companies using a natural language query. */
-  async discover(params: DiscoverParams): Promise<CompanyMatchesResponse> {
-    return this._client._request<CompanyMatchesResponse>('POST', '/company/discover', params);
+  async discover(params: DiscoverParams): Promise<CompanyDiscoverResponse> {
+    return this._client._request<CompanyDiscoverResponse>('POST', '/company/discover', params);
   }
 
   /** Enrich multiple companies in a single request (1-50 items). */
