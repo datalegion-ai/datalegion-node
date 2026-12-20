@@ -27,15 +27,13 @@ const base = [
     rules: {
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
       '@eslint-community/eslint-comments/require-description': 'error',
-      '@stylistic/array-bracket-newline': ['error', { multiline: true }],
-      '@stylistic/array-bracket-spacing': ['error', 'never'],
-      '@stylistic/array-element-newline': ['error', 'consistent'],
       '@stylistic/arrow-parens': ['error', 'always'],
       '@stylistic/arrow-spacing': ['error', { after: true, before: true }],
       '@stylistic/block-spacing': ['error', 'always'],
       '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
       '@stylistic/comma-dangle': [
-        'error', {
+        'error',
+        {
           arrays: 'always-multiline',
           exports: 'always-multiline',
           functions: 'always-multiline',
@@ -47,21 +45,23 @@ const base = [
       '@stylistic/comma-style': ['error', 'last'],
       '@stylistic/computed-property-spacing': ['error', 'never'],
       '@stylistic/eol-last': ['error', 'always'],
-      '@stylistic/function-call-argument-newline': ['error', 'consistent'],
       '@stylistic/function-call-spacing': ['error', 'never'],
-      '@stylistic/function-paren-newline': ['error', 'multiline-arguments'],
       '@stylistic/generator-star-spacing': ['error', { after: true, before: false }],
       '@stylistic/indent': ['error', 2, { flatTernaryExpressions: true, offsetTernaryExpressions: true, SwitchCase: 1 }],
       '@stylistic/key-spacing': ['error', { afterColon: true, beforeColon: false }],
       '@stylistic/keyword-spacing': ['error', { after: true, before: true }],
       '@stylistic/linebreak-style': ['error', 'unix'],
+      // Every bracket's spacing and line breaks, the eight rules v6 deprecated in one: spaces inside {} only, and a
+      // list that breaks puts each item on its own line
+      '@stylistic/list-style': 'error',
       // Comments wrap at 120; code width is left to review
       '@stylistic/max-len': ['error', { code: 10000, comments: 120, ignoreUrls: true }],
       '@stylistic/new-parens': 'error',
       '@stylistic/no-confusing-arrow': ['error', { allowParens: true }],
       '@stylistic/no-floating-decimal': 'error',
       '@stylistic/no-mixed-operators': [
-        'error', {
+        'error',
+        {
           allowSamePrecedence: false,
           groups: [
             ['%', '**'],
@@ -82,15 +82,6 @@ const base = [
       '@stylistic/no-tabs': 'error',
       '@stylistic/no-trailing-spaces': 'error',
       '@stylistic/no-whitespace-before-property': 'error',
-      '@stylistic/object-curly-newline': [
-        'error', {
-          ImportDeclaration: { consistent: false, multiline: false },
-          ObjectExpression: { consistent: true, minProperties: 4, multiline: true },
-          ObjectPattern: { consistent: true, minProperties: 4, multiline: true },
-        },
-      ],
-      '@stylistic/object-curly-spacing': ['error', 'always'],
-      '@stylistic/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
       '@stylistic/one-var-declaration-per-line': ['error', 'always'],
       '@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'none' } }],
       '@stylistic/padded-blocks': ['error', 'never'],
@@ -101,7 +92,8 @@ const base = [
       '@stylistic/semi-spacing': ['error', { after: true, before: false }],
       '@stylistic/space-before-blocks': 'error',
       '@stylistic/space-before-function-paren': [
-        'error', {
+        'error',
+        {
           anonymous: 'always',
           asyncArrow: 'always',
           named: 'never',
@@ -111,7 +103,9 @@ const base = [
       '@stylistic/space-infix-ops': 'error',
       '@stylistic/space-unary-ops': ['error', { nonwords: false, words: true }],
       '@stylistic/spaced-comment': [
-        'error', 'always', {
+        'error',
+        'always',
+        {
           block: { balanced: true, exceptions: ['-', '+'], markers: ['=', '!', ':', '::'] },
           line: { exceptions: ['-', '+'], markers: ['=', '!', '/'] },
         },
@@ -152,7 +146,8 @@ const base = [
       'import/no-duplicates': 'error',
       'import/no-webpack-loader-syntax': 'error',
       'import/order': [
-        'error', {
+        'error',
+        {
           alphabetize: { caseInsensitive: true, order: 'asc' },
           groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'type'],
           'newlines-between': 'never',
@@ -161,7 +156,8 @@ const base = [
       'max-depth': ['error', 4],
       'max-nested-callbacks': ['error', 3],
       'new-cap': [
-        'error', {
+        'error',
+        {
           capIsNew: false,
           capIsNewExceptions: [],
           newIsCap: true,
@@ -201,7 +197,8 @@ const base = [
       'no-redeclare': 'error',
       'no-restricted-globals': ['error', 'isFinite', 'isNaN'],
       'no-restricted-syntax': [
-        'error', {
+        'error',
+        {
           message: 'Write an arrow function.',
           selector: ':not(MethodDefinition, Property[method=true], Property[kind=get], Property[kind=set]) > FunctionExpression[generator=false]',
         },
@@ -242,10 +239,12 @@ const base = [
       'prefer-arrow-callback': ['error', { allowNamedFunctions: false, allowUnboundThis: true }],
       'prefer-const': 'error',
       'prefer-destructuring': [
-        'error', {
+        'error',
+        {
           AssignmentExpression: { array: true, object: false },
           VariableDeclarator: { array: false, object: true },
-        }, { enforceForRenamedProperties: false },
+        },
+        { enforceForRenamedProperties: false },
       ],
       'prefer-numeric-literals': 'error',
       'prefer-promise-reject-errors': ['error', { allowEmptyReject: true }],
@@ -257,7 +256,8 @@ const base = [
       'symbol-description': 'error',
       'unused-imports/no-unused-imports': 'error',
       'unused-imports/no-unused-vars': [
-        'error', {
+        'error',
+        {
           args: 'after-used',
           argsIgnorePattern: '^_',
           vars: 'all',

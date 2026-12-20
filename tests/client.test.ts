@@ -353,10 +353,16 @@ describe('Search by query object (live)', () => {
     expect(first.matches).toHaveLength(2);
     expect(first.next_cursor).toBeTruthy();
     const second = await client.person.search({
-      cursor: first.next_cursor ?? undefined, include_fields: 'legion_id', limit: 2, query,
+      cursor: first.next_cursor ?? undefined,
+      include_fields: 'legion_id',
+      limit: 2,
+      query,
     });
     const byOffset = await client.person.search({
-      include_fields: 'legion_id', limit: 2, offset: 2, query,
+      include_fields: 'legion_id',
+      limit: 2,
+      offset: 2,
+      query,
     });
     expect(second.matches.map((m) => m.person.legion_id)).toEqual(byOffset.matches.map((m) => m.person.legion_id));
   });
@@ -386,7 +392,11 @@ describe('Request core (mocked fetch)', () => {
 
   test('discover reads how the query was read, and none where a page carries none', async () => {
     const condition = {
-      asked: 'nurses', excluded: false, fields: ['job_title'], unknown_kept: false, value: ['nurse'],
+      asked: 'nurses',
+      excluded: false,
+      fields: ['job_title'],
+      unknown_kept: false,
+      value: ['nurse'],
     };
     const pages = [
       { interpretation: { conditions: [condition] }, matches: [], total: 1 },
@@ -426,7 +436,9 @@ describe('Request core (mocked fetch)', () => {
 
   test('discover sends a cursor and reads next_cursor', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(jsonResponse(200, {
-      matches: [], next_cursor: 'abc', total: 0,
+      matches: [],
+      next_cursor: 'abc',
+      total: 0,
     })));
     const client = new DataLegion({ apiKey: 'legion_testkey' });
     const first = await client.person.discover({ limit: 10, query: 'nurses in Ohio' });
