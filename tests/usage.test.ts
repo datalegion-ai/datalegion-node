@@ -5,7 +5,10 @@ import { DataLegion, NotFoundError } from '../src/index';
 const USAGE = {
   period: { end_date: '2026-11-30', start_date: '2026-11-01' },
   summary: {
-    by_endpoint: { '/person/enrich': 12 }, by_status_code: { 200: 9, 404: 3 }, total_credits_used: 9, total_requests: 12,
+    by_endpoint: { '/person/enrich': 12 },
+    by_status_code: { 200: 9, 404: 3 },
+    total_credits_used: 9,
+    total_requests: 12,
   },
 };
 const REPORT = {

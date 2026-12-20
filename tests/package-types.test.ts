@@ -24,7 +24,14 @@ const project = (name: string, type: 'commonjs' | 'module', source: string): str
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ type }));
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({
     compilerOptions: {
-      lib: ['ES2022', 'DOM'], module: 'nodenext', moduleResolution: 'nodenext', noEmit: true, skipLibCheck: false, strict: true, target: 'ES2022', types: [],
+      lib: ['ES2022', 'DOM'],
+      module: 'nodenext',
+      moduleResolution: 'nodenext',
+      noEmit: true,
+      skipLibCheck: false,
+      strict: true,
+      target: 'ES2022',
+      types: [],
     },
     files: ['index.ts'],
   }));
