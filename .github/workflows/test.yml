@@ -44,7 +44,8 @@ jobs:
           version: "0.14.x"
 
       - name: Check formatting
-        run: git ls-files -z '*.md' | xargs -0 uvx --from mdformat==1.0.0 --with mdformat-gfm==1.0.0 mdformat --number --check
+        # release-please writes CHANGELOG.md its own way
+        run: git ls-files -z '*.md' ':!CHANGELOG.md' | xargs -0 uvx --from mdformat==1.0.0 --with mdformat-gfm==1.0.0 mdformat --number --check
 
       - name: Run lint
         run: bun run lint

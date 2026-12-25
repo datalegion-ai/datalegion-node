@@ -23,12 +23,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # main only takes pull requests, so the release PR bumps the version and the tag must match it.
-      - name: Check the tag matches package.json
+      # The release PR bumps the version, and a tag pushed by hand must match it
+      - name: Check the tag matches package.json and the manifest
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           grep -qx "  \"version\": \"${VERSION}\"," package.json || {
             echo "::error::package.json is not version ${VERSION}; bump it in a PR before tagging"
+            exit 1
+          }
+          # Where the next release PR counts from
+          [ "$(jq -r '."."' .release-please-manifest.json)" = "$VERSION" ] || {
+            echo "::error::.release-please-manifest.json is not version ${VERSION}; bump it in a PR before tagging"
             exit 1
           }
 
@@ -185,4 +190,14 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        # The release PR's merge left a draft with the changelog; a tag pushed by hand has none.
+        # --target main: GitHub refuses to publish a draft whose commit has other workflow files than main's. The tag stays put.
+        run: |
+          if FOUND=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" 2>&1); then
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --tag "$GITHUB_REF_NAME" --verify-tag --target main
+          elif [ "$FOUND" != "release not found" ]; then
+            echo "::error::Could not look up the release: $FOUND"
+            exit 1
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

@@ -26,6 +26,7 @@ bun run test         # Run tests (requires DATALEGION_API_KEY)
 - Keep changes focused and scoped to a single feature or fix
 - Ensure `bun run lint`, `bun run typecheck`, `bun run knip` and `bun run build` pass before submitting
 - Write a clear PR description explaining the change and motivation
+- Start the PR title with its kind, since it becomes the changelog line and decides the next version: `fix: ...` for a fix, `feat: ...` for something new, `feat!: ...` for a change that breaks existing code, and `docs:`, `test:`, `ci:`, `build:`, `refactor:` or `chore:` for work users don't notice, which makes no release ([Conventional Commits](https://www.conventionalcommits.org/))
 
 ## Code Style
 
