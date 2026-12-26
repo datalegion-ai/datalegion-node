@@ -44,18 +44,10 @@ const client = new DataLegion();
 
 Look up a person by email, phone, social URL, name + location, or other identifiers.
 
-The people in these examples are made up, so a live lookup will usually find nobody, and a miss costs nothing. Start in the [sandbox](#sandbox), which answers any address with a sample record and uses no credits:
+The examples look up Jane Legion, our made-up test person, and `example.datalegion.ai`, our made-up test company. Both are free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
 
 ```typescript
-const sandbox = new DataLegion({ apiKey: 'legion_...', sandbox: true });
-const sample = await sandbox.person.enrich({ email: 'john@example.com' });
-console.log(sample.full_name); // a sample record
-```
-
-Then look up someone you know:
-
-```typescript
-const person = await client.person.enrich({ email: 'john@example.com' });
+const person = await client.person.enrich({ email: 'jane.legion@datalegion.ai' });
 console.log(person.full_name);
 console.log(person.job_title, 'at', person.company_name);
 
@@ -164,7 +156,7 @@ while (page.next_cursor && people.length < 1000) { // each record costs a credit
 Look up a company by domain, name, LinkedIn ID, social URL, or ticker symbol.
 
 ```typescript
-const company = await client.company.enrich({ domain: 'google.com' });
+const company = await client.company.enrich({ domain: 'example.datalegion.ai' });
 console.log(company.name?.cleaned);
 console.log(company.industry, '-', company.size);
 console.log('Employees:', company.legion_employee_count); // a Premium field: absent on a plan without it
@@ -296,7 +288,7 @@ console.log(health.status); // "healthy"
 After each request, the client exposes metadata from response headers:
 
 ```typescript
-await client.person.enrich({ email: 'john@example.com' });
+await client.person.enrich({ email: 'jane.legion@datalegion.ai' });
 
 console.log(client.requestId);           // unique request ID
 console.log(client.creditsUsed);          // credits consumed
@@ -324,7 +316,7 @@ All API errors throw typed error classes that extend `DataLegionError`:
 import { DataLegionError, AuthenticationError, NotFoundError, RateLimitError } from 'datalegion';
 
 try {
-  await client.person.enrich({ email: 'john@example.com' });
+  await client.person.enrich({ email: 'jane.legion@datalegion.ai' });
 } catch (err) {
   if (err instanceof NotFoundError) {
     console.log('No match (no credits used)');
