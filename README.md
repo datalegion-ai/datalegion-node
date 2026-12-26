@@ -44,7 +44,7 @@ const client = new DataLegion();
 
 Look up a person by email, phone, social URL, name + location, or other identifiers.
 
-The examples look up Jane Legion, our made-up test person, and `example.datalegion.ai`, our made-up test company. Both are free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
+The examples look up Jane Legion, our made-up test person, and `datalegion.ai`, our own company. Enriching either is free on every plan, so the calls work with your own key. The [sandbox](#sandbox) answers any address with a sample record.
 
 ```typescript
 const person = await client.person.enrich({ email: 'jane.legion@datalegion.ai' });
@@ -156,7 +156,7 @@ while (page.next_cursor && people.length < 1000) { // each record costs a credit
 Look up a company by domain, name, LinkedIn ID, social URL, or ticker symbol.
 
 ```typescript
-const company = await client.company.enrich({ domain: 'example.datalegion.ai' });
+const company = await client.company.enrich({ domain: 'datalegion.ai' });
 console.log(company.name?.cleaned);
 console.log(company.industry, '-', company.size);
 console.log('Employees:', company.legion_employee_count); // a Premium field: absent on a plan without it
