@@ -202,6 +202,11 @@ const base = [
           message: 'Write an arrow function.',
           selector: ':not(MethodDefinition, Property[method=true], Property[kind=get], Property[kind=set]) > FunctionExpression[generator=false]',
         },
+        {
+          // Node's fetch waits for minutes; one given its settings whole is a wrapper, whose caller sets the limit
+          message: 'Give the call a time limit: signal: AbortSignal.timeout(ms).',
+          selector: 'CallExpression[callee.name="fetch"]:not([arguments.1.type="Identifier"]):not(:has(Property[key.name="signal"]))',
+        },
       ],
       'no-return-assign': ['error', 'always'],
       'no-script-url': 'error',
